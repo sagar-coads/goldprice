@@ -1,0 +1,39 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: #fdf8ec;
+  color: #2b2112;
+  padding: 20px 16px;
+  line-height: 1.5;
+}
+main { max-width: 480px; margin: 0 auto; }
+h1 { text-align: center; font-size: 2rem; color: #7a5200; }
+#status { text-align: center; margin: 8px 0 18px; font-size: 1.05rem; }
+#status.error { color: #a40000; font-weight: 600; }
+.card {
+  background: #fff;
+  border: 2px solid #e0b84c;
+  border-radius: 16px;
+  padding: 18px;
+  margin-bottom: 14px;
+  text-align: center;
+}
+.card.main { background: #ffefc2; }
+.card h2 { font-size: 1.25rem; }
+.price { font-size: 2.6rem; font-weight: 800; }
+.sub { font-size: 1.1rem; }
+button {
+  width: 100%;
+  padding: 16px;
+  font-size: 1.3rem;
+  font-weight: 700;
+  border: 0;
+  border-radius: 12px;
+  background: #7a5200;
+  color: #fff;
+  cursor: pointer;
+}
+button:disabled { opacity: 0.6; cursor: wait; }
+#lang { margin-bottom: 14px; background: #fff; color: #7a5200; border: 2px solid #7a5200; }
+footer { margin-top: 18px; font-size: 0.9rem; color: #5c4d33; text-align: center; }
+a { color: inherit; }

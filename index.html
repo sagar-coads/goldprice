@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gold Price in Kolkata</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <button id="lang" type="button">বাংলায় দেখুন</button>
+  <h1 data-t="title">Gold Price in Kolkata</h1>
+  <p id="status" aria-live="polite">Loading…</p>
+
+  <section class="card main">
+    <h2 data-t="c22">22 Carat (jewellery) · 10 grams</h2>
+    <p class="price" id="p22">—</p>
+    <p class="sub"><span data-t="gram">1 gram</span>: <strong id="g22">—</strong></p>
+  </section>
+
+  <section class="card">
+    <h2 data-t="c24">24 Carat (pure) · 10 grams</h2>
+    <p class="price" id="p24">—</p>
+    <p class="sub"><span data-t="gram">1 gram</span>: <strong id="g24">—</strong></p>
+  </section>
+
+  <section class="card">
+    <h2 data-t="c18">18 Carat · 10 grams</h2>
+    <p class="price" id="p18">—</p>
+    <p class="sub"><span data-t="gram">1 gram</span>: <strong id="g18">—</strong></p>
+  </section>
+
+  <button id="refresh" type="button" data-t="refresh">Refresh price</button>
+
+  <footer>
+    <p data-t="note">These are <strong>estimated</strong> prices, including import duty but
+       <strong>without GST and making charges</strong>.
+       Please confirm the rate with your jeweller before buying or selling.</p>
+    <p><span data-t="source">Gold price</span>: <a href="https://gold-api.com">gold-api.com</a> ·
+       <a href="https://www.exchangerate-api.com">Rates By Exchange Rate API</a></p>
+  </footer>
+</main>
+
+<script src="script.js"></script>
+</body>
+</html>
