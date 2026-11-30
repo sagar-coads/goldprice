@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gold Price in Kolkata</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    background: #fdf8ec;
+    color: #2b2112;
+    padding: 20px 16px;
+    line-height: 1.5;
+  }
+  main { max-width: 480px; margin: 0 auto; }
+  h1 { text-align: center; font-size: 2rem; color: #7a5200; }
+  #status { text-align: center; margin: 8px 0 18px; font-size: 1.05rem; }
+  #status.error { color: #a40000; font-weight: 600; }
+  .card {
+    background: #fff;
+    border: 2px solid #e0b84c;
+    border-radius: 16px;
+    padding: 18px;
+    margin-bottom: 14px;
+    text-align: center;
+  }
+  .card.main { background: #ffefc2; }
+  .card h2 { font-size: 1.25rem; }
+  .price { font-size: 2.6rem; font-weight: 800; }
+  .sub { font-size: 1.1rem; }
+  button {
+    width: 100%;
+    padding: 16px;
+    font-size: 1.3rem;
+    font-weight: 700;
+    border: 0;
+    border-radius: 12px;
+    background: #7a5200;
+    color: #fff;
+    cursor: pointer;
+  }
+  button:disabled { opacity: 0.6; cursor: wait; }
+  #lang { margin-bottom: 14px; background: #fff; color: #7a5200; border: 2px solid #7a5200; }
+  footer { margin-top: 18px; font-size: 0.9rem; color: #5c4d33; text-align: center; }
+  a { color: inherit; }
+</style>
+</head>
+<body>
+<main>
+  <button id="lang" type="button">বাংলায় দেখুন</button>
+  <h1 data-t="title">Gold Price in Kolkata</h1>
+  <p id="status" aria-live="polite">Loading…</p>
+
+  <section class="card main">
+    <h2 data-t="c22">22 Carat (jewellery) · 10 grams</h2>
+    <p class="price" id="p22">—</p>
+    <p class="sub"><span data-t="gram">1 gram</span>: <strong id="g22">—</strong></p>
+  </section>
+
+  <section class="card">
+    <h2 data-t="c24">24 Carat (pure) · 10 grams</h2>
+    <p class="price" id="p24">—</p>
+    <p class="sub"><span data-t="gram">1 gram</span>: <strong id="g24">—</strong></p>
+  </section>
+
+  <section class="card">
+    <h2 data-t="c18">18 Carat · 10 grams</h2>
+    <p class="price" id="p18">—</p>
+    <p class="sub"><span data-t="gram">1 gram</span>: <strong id="g18">—</strong></p>
+  </section>
+
+  <button id="refresh" type="button" data-t="refresh">Refresh price</button>
+
+  <footer>
+    <p data-t="note">These are <strong>estimated</strong> prices, including import duty but
+       <strong>without GST and making charges</strong>.
+       Please confirm the rate with your jeweller before buying or selling.</p>
+    <p><span data-t="source">Gold price</span>: <a href="https://gold-api.com">gold-api.com</a> ·
+       <a href="https://www.exchangerate-api.com">Rates By Exchange Rate API</a></p>
+  </footer>
+</main>
+
+<script>
+  // ===== Settings you can change =====
+  const IMPORT_DUTY = 0.15;    // India's gold import duty (15%)
+  const LOCAL_ADJUST = 1.00;   // Kolkata match: jeweller's rate ÷ rate shown here
+  const REFRESH_MS = 60000;    // check again every 60 seconds
+  // ===================================
+
+  const GOLD_URL = "https://api.gold-api.com/price/XAU";   // US$ per troy ounce
+  const FX_URL = "https://open.er-api.com/v6/latest/USD";  // updates once a day
+  const GRAMS_PER_OUNCE = 31.1034768;
+  const FX_CACHE_MS = 60 * 60 * 1000;
+
+  const TEXT = {
+    en: {
+      title: "Gold Price in Kolkata",
+      c22: "22 Carat (jewellery) · 10 grams",
+      c24: "24 Carat (pure) · 10 grams",
+      c18: "18 Carat · 10 grams",
+      gram: "1 gram",
+      refresh: "Refresh price",
+      note: "These are <strong>estimated</strong> prices, including import duty but <strong>without GST and making charges</strong>. Please confirm the rate with your jeweller before buying or selling.",
+      source: "Gold price",
+      loading: "Loading…",
+      asOf: "Price as of ",
+      stale: "Could not update. Showing the earlier price. Check the internet.",
+      fail: "Could not get the price. Check the internet and press Refresh.",
+      other: "বাংলায় দেখুন"
+    },
+    bn: {
+      title: "কলকাতায় সোনার দাম",
+      c22: "২২ ক্যারাট (গয়নার সোনা) · ১০ গ্রাম",
+      c24: "২৪ ক্যারাট (খাঁটি সোনা) · ১০ গ্রাম",
+      c18: "১৮ ক্যারাট · ১০ গ্রাম",
+      gram: "১ গ্রাম",
+      refresh: "নতুন দাম দেখুন",
+      note: "এগুলি <strong>আনুমানিক</strong> দাম। আমদানি শুল্ক ধরা আছে, কিন্তু <strong>জিএসটি ও মজুরি ধরা নেই</strong>। কেনা বা বেচার আগে আপনার গয়নার দোকানে দাম যাচাই করে নিন।",
+      source: "সোনার দামের সূত্র",
+      loading: "দাম আনা হচ্ছে…",
+      asOf: "দামের সময়: ",
+      stale: "নতুন দাম আনা গেল না। আগের দাম দেখানো হচ্ছে। ইন্টারনেট দেখে নিন।",
+      fail: "দাম আনা গেল না। ইন্টারনেট দেখে আবার বোতাম টিপুন।",
+      other: "View in English"
+    }
+  };
+
+  const $ = (id) => document.getElementById(id);
+  let lang = "en";
+  try { if (localStorage.getItem("goldLang") === "bn") lang = "bn"; } catch (e) {}
+  const locale = () => lang === "bn" ? "bn-IN" : "en-IN";
+  const rupees = (n) => "₹" + Math.round(n).toLocaleString(locale());
+
+  let fxCache = null;
+  let hasPrice = false;
+  let busy = false;
+  let lastGram = null;
+  let lastTime = null;
+  let state = "loading";   // loading, ok, stale or fail
+
+  async function getJSON(url) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 10000);
+    try {
+      const res = await fetch(url, { signal: controller.signal });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      return await res.json();
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  async function getUsdToInr() {
+    if (fxCache && Date.now() - fxCache.time < FX_CACHE_MS) return fxCache.rate;
+    const data = await getJSON(FX_URL);
+    const rate = data && data.rates && data.rates.INR;
+    if (!(rate > 0)) throw new Error("No exchange rate");
+    fxCache = { rate, time: Date.now() };
+    return rate;
+  }
+
+  // Price of 1 gram of 24K gold in rupees
+  function pricePerGram(usdPerOunce, usdToInr) {
+    return (usdPerOunce / GRAMS_PER_OUNCE) * usdToInr
+           * (1 + IMPORT_DUTY) * LOCAL_ADJUST;
+  }
+
+  function show(gram24) {
+    for (const carat of [24, 22, 18]) {
+      const gram = gram24 * carat / 24;
+      $("g" + carat).textContent = rupees(gram);
+      $("p" + carat).textContent = rupees(gram * 10);
+    }
+  }
+
+  function showStatus() {
+    const t = TEXT[lang];
+    $("status").textContent =
+      state === "ok" ? t.asOf + formatTime(lastTime) : t[state];
+    $("status").className = state === "stale" || state === "fail" ? "error" : "";
+  }
+
+  function applyLanguage() {
+    document.documentElement.lang = lang;
+    document.title = TEXT[lang].title;
+    for (const el of document.querySelectorAll("[data-t]")) {
+      el.innerHTML = TEXT[lang][el.dataset.t];
+    }
+    $("lang").textContent = TEXT[lang].other;
+    if (lastGram !== null) show(lastGram);
+    showStatus();
+  }
+
+  const formatTime = (date) =>
+    date.toLocaleString(locale(), { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" });
+
+  async function update() {
+    if (busy) return;
+    busy = true;
+    $("refresh").disabled = true;
+    try {
+      const [gold, rate] = await Promise.all([getJSON(GOLD_URL), getUsdToInr()]);
+      if (!(gold.price > 0)) throw new Error("No gold price");
+
+      lastGram = pricePerGram(gold.price, rate);
+      lastTime = gold.updatedAt ? new Date(gold.updatedAt) : new Date();
+      show(lastGram);
+      state = "ok";
+      showStatus();
+      hasPrice = true;
+    } catch (err) {
+      console.error(err);
+      state = hasPrice ? "stale" : "fail";
+      showStatus();
+    } finally {
+      busy = false;
+      $("refresh").disabled = false;
+    }
+  }
+
+  $("refresh").addEventListener("click", update);
+  $("lang").addEventListener("click", () => {
+    lang = lang === "en" ? "bn" : "en";
+    try { localStorage.setItem("goldLang", lang); } catch (e) {}
+    applyLanguage();
+  });
+  applyLanguage();
+  update();
+  setInterval(update, REFRESH_MS);
+</script>
+</body>
+</html>
